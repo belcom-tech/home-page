@@ -1,442 +1,375 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BelcomTech — Разработка Telegram-ботов на Python</title>
-  <meta name="description" content="Разработка Telegram-ботов на Python. Создаем ботов для бизнеса: автоматизация продаж, поддержка клиентов, уведомления.">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    :root {
-      /* Светлая тема */
-      --bg: #fcfaf7;
-      --bg-card: #ffffff;
-      --text: #1a1a1a;
-      --text-secondary: #6d6d6d;
-      --border: #e8e4dd;
-      --input-bg: #fdfdfd;
-      --shadow: rgba(0, 0, 0, 0.05);
-      --shadow-hover: rgba(0, 0, 0, 0.1);
-      --accent: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
-      --button-text: #ffffff;
-      --review-bg: #f9f7f3;
-      --success: #10b981;
-      --focus-ring: rgba(37, 99, 235, 0.3);
-      --glass-bg: rgba(255, 255, 255, 0.75);
-      --glass-border: rgba(230, 230, 230, 0.8);
-      --logo-color: linear-gradient(135deg, #3a0ca3, #4361ee);
-    }
-    .dark-theme {
-      /* Тёмная тема */
-      --bg: #0f0f1b;
-      --bg-card: #1a1a2e;
-      --text: #f0f4ff;
-      --text-secondary: #a0a8c8;
-      --border: #333850;
-      --input-bg: #25263a;
-      --shadow: rgba(0, 0, 0, 0.3);
-      --shadow-hover: rgba(0, 0, 0, 0.4);
-      --accent: linear-gradient(135deg, #7209b7 0%, #4895ef 100%);
-      --button-text: #ffffff;
-      --review-bg: #202134;
-      --success: #34d399;
-      --focus-ring: rgba(114, 9, 183, 0.4);
-      --glass-bg: rgba(30, 30, 50, 0.8);
-      --glass-border: rgba(70, 70, 100, 0.6);
-      --logo-color: linear-gradient(135deg, #a78bfa, #6366f1);
-    }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      transition: background 0.4s ease, color 0.4s ease;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    body::before {
-      content: '';
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: 
-        radial-gradient(circle at 10% 20%, rgba(106, 17, 203, 0.08) 0%, transparent 20%),
-        radial-gradient(circle at 90% 80%, rgba(37, 117, 252, 0.08) 0%, transparent 20%);
-      z-index: -2;
-      opacity: 0.5;
-    }
-    .dark-theme::before {
-      opacity: 0.3;
-      background: 
-        radial-gradient(circle at 10% 20%, rgba(114, 9, 183, 0.15) 0%, transparent 20%),
-        radial-gradient(circle at 90% 80%, rgba(72, 149, 239, 0.15) 0%, transparent 20%);
-    }
-    
-    /* Theme Toggle */
-    .theme-toggle {
-      position: fixed; top: 25px; right: 25px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--glass-border);
-      width: 50px; height: 50px; border-radius: 20px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-      z-index: 1000; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .theme-toggle:hover { transform: rotate(20deg) scale(1.1); }
-    .theme-toggle svg { width: 24px; height: 24px; fill: var(--text); transition: transform 0.4s ease; }
-    .dark-theme .theme-toggle svg { transform: rotate(180deg); }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BelcomTech — Python-разработка: боты, сайты, приложения</title>
+<meta name="description" content="Python-разработчик: Telegram-боты, сайты, веб-приложения, парсеры и скрипты. 1000 ₽ за час работы, предоплата 10%, договор и NDA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#f5f7fa; --card:#fff; --ink:#0e1a2b; --muted:#56637a; --line:#dde3ec;
+  --accent:#1d4ed8; --accent-ink:#fff; --soft:#e8effd; --good:#0f766e; --warn:#b45309; --err:#b91c1c;
+  --shadow:0 1px 2px rgba(14,26,43,.06),0 8px 24px rgba(14,26,43,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1220;--card:#121c30;--ink:#eaf0fb;--muted:#9aa8c2;--line:#25324d;--accent:#5b8cff;--accent-ink:#0b1220;--soft:#17264a;--good:#2dd4bf;--warn:#fbbf24;--err:#f87171;--shadow:none}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:17px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+section{padding:72px 0}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.15;font-weight:700;letter-spacing:-.02em;margin-bottom:12px}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
+.lead{color:var(--muted);max-width:60ch;margin-bottom:34px}
+p{color:var(--muted)}
 
-    /* Header */
-    header { padding: 50px 20px 30px; text-align: center; position: relative; margin-bottom: 40px; }
-    header::after {
-      content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 80%; height: 2px; background: var(--accent);
-    }
-    .logo {
-      font-size: 38px; font-weight: 800;
-      background: var(--logo-color); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 10px; letter-spacing: -0.8px; display: inline-block;
-    }
-    .logo-subtitle { font-size: 20px; color: var(--text-secondary); margin-top: 8px; display: block; }
-    .subtitle { font-size: 20px; color: var(--text-secondary); max-width: 750px; margin: 15px auto 5px; }
-    .seo-text {
-      background: var(--review-bg); padding: 15px 25px; border-radius: 16px;
-      margin: 20px auto 30px; max-width: 800px; font-size: 16px;
-      border-left: 3px solid var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    }
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none}
+.logo b{color:var(--accent)}
+nav ul{display:flex;gap:22px;list-style:none;font-size:15px}
+nav ul a{text-decoration:none;color:var(--muted)}
+nav ul a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font:600 16px 'Onest',sans-serif;text-decoration:none;cursor:pointer;transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:9px 16px;font-size:15px}
+@media(max-width:760px){nav ul{display:none}}
 
-    /* Layout */
-    .container { max-width: 900px; margin: 0 auto; padding: 0 25px; }
-    section {
-      background: var(--bg-card); padding: 35px; border-radius: 24px;
-      box-shadow: 0 10px 30px var(--shadow); margin-bottom: 36px;
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      border: 1px solid var(--border); position: relative; overflow: hidden;
-    }
-    section::before {
-      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
-      background: var(--accent); opacity: 0.2;
-    }
-    section.animated { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    section.visible { opacity: 1; transform: translateY(0); }
-    section:hover { transform: translateY(-8px); box-shadow: 0 15px 40px var(--shadow-hover); border-color: transparent; }
+/* hero */
+.hero{padding:64px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:start}
+.rate{display:inline-flex;align-items:baseline;gap:10px;background:var(--soft);border-radius:12px;padding:10px 16px;margin:22px 0 18px}
+.rate strong{font-size:30px;font-weight:800;color:var(--accent);letter-spacing:-.02em}
+.rate span{color:var(--muted);font-size:15px}
+.hero p.sub{font-size:19px;max-width:48ch;margin-bottom:24px}
+.facts{display:grid;grid-template-columns:repeat(3,auto);gap:10px 28px;justify-content:start;margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.facts div{font-size:14px;color:var(--muted)}
+.facts b{display:block;font-size:22px;color:var(--ink);font-weight:700}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}}
 
-    h2 {
-      font-size: 28px; margin-bottom: 24px; display: flex; align-items: center; gap: 14px;
-      font-weight: 700; position: relative; padding-bottom: 12px;
-    }
-    h2::after {
-      content: ''; position: absolute; bottom: 0; left: 0; width: 60px; height: 3px;
-      background: var(--accent); border-radius: 3px;
-    }
-    .section-icon {
-      font-size: 28px; background: var(--glass-bg); backdrop-filter: blur(10px);
-      width: 56px; height: 56px; border-radius: 18px;
-      display: flex; align-items: center; justify-content: center;
-      border: 1px solid var(--glass-border); box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-    }
-    p { margin-bottom: 16px; line-height: 1.7; color: var(--text-secondary); }
+/* cards + forms */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:var(--shadow)}
+.field{margin-bottom:14px}
+label.l{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+input[type=text],input[type=email],input[type=tel],textarea,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:400 16px 'Onest',sans-serif}
+textarea{min-height:96px;resize:vertical}
+.hp{position:absolute;left:-9999px}
+.msg{margin-top:12px;font-size:15px;min-height:22px}
+.msg.ok{color:var(--good)}.msg.bad{color:var(--err)}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+.alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.alt a{font-size:14px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none}
+.alt a:hover{border-color:var(--accent);color:var(--accent)}
 
-    /* Services Grid */
-    .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; margin-top: 30px; }
-    .portfolio-card {
-      background: var(--review-bg); border-radius: 20px; overflow: hidden;
-      box-shadow: 0 6px 20px var(--shadow); transition: all 0.3s ease; border: 1px solid var(--border);
-    }
-    .portfolio-card:hover { transform: translateY(-10px); box-shadow: 0 12px 30px var(--shadow-hover); }
-    .portfolio-img {
-      height: 180px; background: linear-gradient(135deg, #6a11cb, #2575fc);
-      display: flex; align-items: center; justify-content: center; font-size: 50px; color: white;
-    }
-    .portfolio-content { padding: 20px; }
-    .portfolio-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
-    .portfolio-desc { color: var(--text-secondary); margin-bottom: 15px; font-size: 15px; }
-    .tech-tag {
-      background: rgba(106, 17, 203, 0.1); color: #6e8efb; padding: 4px 10px;
-      border-radius: 12px; font-size: 13px; font-weight: 500; display: inline-block; margin-right: 5px; margin-bottom: 5px;
-    }
-    .dark-theme .tech-tag { background: rgba(72, 149, 239, 0.15); color: #8ab4f8; }
+/* services */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.svc{display:flex;flex-direction:column;gap:6px}
+.svc .t{font-size:13px;color:var(--accent);font-weight:600}
+.svc ul{list-style:none;margin-top:8px;font-size:15px;color:var(--muted)}
+.svc li{padding-left:18px;position:relative;margin-bottom:4px}
+.svc li::before{content:'';position:absolute;left:0;top:.7em;width:8px;height:2px;background:var(--accent)}
+.svc .from{margin-top:auto;padding-top:12px;font-size:14px;color:var(--ink);font-weight:600}
 
-    .service-item {
-      display: flex; gap: 16px; margin-bottom: 20px; padding: 12px 0 12px 16px;
-      border-left: 3px solid var(--border); transition: all 0.25s ease;
-    }
-    .service-item:hover { border-left-color: #6e8efb; transform: translateX(5px); background: var(--review-bg); border-radius: 0 8px 8px 0; }
-    .service-icon { font-size: 22px; min-width: 28px; color: #6e8efb; }
+/* process (a real sequence) */
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.step{counter-increment:s;border-left:2px solid var(--accent);padding:2px 0 2px 16px}
+.step::before{content:counter(s);display:block;font-weight:800;font-size:26px;color:var(--accent);line-height:1.1;margin-bottom:4px}
+.step p{font-size:15px}
 
-    /* Stats & Guarantees */
-    .stats-bar { display: flex; justify-content: space-around; flex-wrap: wrap; margin: 30px 0; gap: 20px; }
-    .stat-item { text-align: center; min-width: 120px; }
-    .stat-number {
-      font-size: 36px; font-weight: 800; background: var(--accent);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px;
-    }
-    .guarantee-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin: 25px 0; }
-    .guarantee-card {
-      background: var(--review-bg); padding: 20px; border-radius: 16px; text-align: center;
-      transition: all 0.3s ease; border: 1px solid var(--border);
-    }
-    .guarantee-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px var(--shadow-hover); }
-    .guarantee-icon { font-size: 36px; margin-bottom: 15px; color: #6e8efb; }
+/* calculator */
+.calc{display:grid;grid-template-columns:1.3fr .7fr;gap:22px;align-items:start}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts label{padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px;background:var(--bg);user-select:none}
+.opts input:checked+label{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.opts input:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px}
+.opts small{opacity:.7;margin-left:4px}
+.group{margin-bottom:22px}
+.group>.l{font-size:15px;font-weight:600;margin-bottom:10px;display:block}
+.sum{position:sticky;top:84px}
+.sum .price{font-size:40px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin:8px 0 2px}
+.sum .row{display:flex;justify-content:space-between;font-size:15px;padding:9px 0;border-top:1px solid var(--line);color:var(--muted)}
+.sum .row b{color:var(--ink);font-weight:600}
+.sum .disc{color:var(--good)}
+.sum .btn{width:100%;margin-top:16px}
 
-    /* Button Style for Link */
-    .tg-link-btn {
-      display: block;
-      text-align: center;
-      padding: 18px 32px;
-      background: var(--accent);
-      color: var(--button-text);
-      border-radius: 16px;
-      font-size: 20px;
-      font-weight: 700;
-      text-decoration: none;
-      box-shadow: 0 6px 20px rgba(106, 17, 203, 0.3);
-      transition: all 0.3s;
-      margin-top: 20px;
-    }
-    .tg-link-btn:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 25px rgba(106, 17, 203, 0.4);
-    }
-    .pulse { animation: pulse 1.5s infinite; }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(106, 17, 203, 0.6); }
-      70% { box-shadow: 0 0 0 12px rgba(106, 17, 203, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(106, 17, 203, 0); }
-    }
+/* trust */
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.why .card{box-shadow:none}
+.pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.pay div{background:var(--soft);border-radius:12px;padding:16px}
+.pay b{display:block;font-size:26px;color:var(--accent)}
+.pay span{font-size:14px;color:var(--muted)}
 
-    /* FAQ */
-    .faq-item { margin-bottom: 20px; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
-    .faq-question {
-      padding: 20px; font-weight: 600; font-size: 18px; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--review-bg); transition: background 0.3s ease;
-    }
-    .faq-question:hover { background: var(--input-bg); }
-    .faq-answer { padding: 0 20px; max-height: 0; overflow: hidden; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .faq-item.active .faq-answer { padding: 20px; max-height: 500px; }
+/* faq */
+details{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px}
+summary{padding:16px 20px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:'+';font-size:22px;line-height:1;color:var(--accent)}
+details[open] summary::after{content:'–'}
+details p{padding:0 20px 18px;font-size:16px}
 
-    /* Footer */
-    .footer { text-align: center; padding: 30px 0 40px; color: var(--text-secondary); margin-top: 20px; }
-    .social-links { display: flex; justify-content: center; gap: 20px; margin-top: 25px; }
-    .social-link {
-      width: 50px; height: 50px; border-radius: 18px; background: var(--glass-bg);
-      border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center;
-      font-size: 22px; color: var(--text); transition: all 0.3s ease; text-decoration: none;
-    }
-    .social-link:hover { transform: translateY(-5px) rotate(10deg); background: var(--accent); color: white; }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .logo { font-size: 32px; }
-      section { padding: 28px 24px; }
-      h2 { font-size: 24px; }
-      .theme-toggle { top: 18px; right: 18px; width: 46px; height: 46px; }
-    }
-  </style>
+footer{border-top:1px solid var(--line);padding:34px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-  <!-- Переключатель темы -->
-  <div class="theme-toggle" onclick="toggleTheme()" aria-label="Переключить тему">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" id="theme-icon">
-      <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 010 1.06.75.75 0 01-1.06-1.06zM11.25 12a.75.75 0 00-.75.75v2.25a.75.75 0 001.5 0V12.75a.75.75 0 00-.75-.75zM15.75 12a.75.75 0 01.75-.75h2.25a.75.75 0 010 1.5H16.5a.75.75 0 01-.75-.75zM18.894 17.782a.75.75 0 000-1.06.75.75 0 00-1.06 1.06zM12 15.75a.75.75 0 01-.75.75H9a.75.75 0 010-1.5h2.25A.75.75 0 0112 15.75zM5.106 17.782a.75.75 0 010-1.06.75.75 0 011.06 1.06zM5.106 6.166a.75.75 0 011.06-1.06.75.75 0 01-1.06 1.06z" />
-    </svg>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">Belcom<b>Tech</b></a>
+    <ul>
+      <li><a href="#services">Услуги</a></li>
+      <li><a href="#calc">Калькулятор</a></li>
+      <li><a href="#process">Как работаем</a></li>
+      <li><a href="#faq">Вопросы</a></li>
+    </ul>
+    <a class="btn sm" href="#contact">Оставить заявку</a>
   </div>
+</nav>
 
-  <header>
-    <div class="logo">BelcomTech</div>
-    <span class="logo-subtitle">Python разработка для Telegram</span>
-    <div class="subtitle">Создаем надежных Telegram-ботов и автоматизированных решений для вашего бизнеса</div>
-    <div class="seo-text">
-      <strong>BelcomTech — Разработка Telegram-ботов на Python.</strong> Создаем чат-ботов для автоматизации бизнес-процессов: уведомления клиентов, прием заказов, техподдержка 24/7, интеграция с CRM и платежными системами.
-    </div>
-  </header>
-
-  <div class="container">
-    <!-- Услуги -->
-    <section id="services">
-      <h2><div class="section-icon"><i class="fas fa-robot"></i></div> Наши услуги</h2>
-      <div class="portfolio-grid" style="margin-top: 10px; margin-bottom: 30px;">
-        <div class="portfolio-card">
-          <div class="portfolio-img"><i class="fas fa-comments"></i></div>
-          <div class="portfolio-content">
-            <div class="portfolio-title">Чат-бот для поддержки</div>
-            <p class="portfolio-desc">Автоматизация ответов на частые вопросы клиентов, маршрутизация сложных запросов</p>
-            <div class="portfolio-tech"><span class="tech-tag">aiogram</span><span class="tech-tag">Redis</span></div>
-          </div>
-        </div>
-        <div class="portfolio-card">
-          <div class="portfolio-img" style="background: linear-gradient(135deg, #10b981, #0ea5e9);"><i class="fas fa-bell"></i></div>
-          <div class="portfolio-content">
-            <div class="portfolio-title">Система уведомлений</div>
-            <p class="portfolio-desc">Автоматические напоминания о заказах, информирование об акциях и рассылки</p>
-            <div class="portfolio-tech"><span class="tech-tag">APScheduler</span><span class="tech-tag">Celery</span></div>
-          </div>
-        </div>
-        <div class="portfolio-card">
-          <div class="portfolio-img" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);"><i class="fas fa-sync-alt"></i></div>
-          <div class="portfolio-content">
-            <div class="portfolio-title">Парсеры данных</div>
-            <p class="portfolio-desc">Сбор и анализ данных из Telegram-каналов, автоматическое формирование отчетов</p>
-            <div class="portfolio-tech"><span class="tech-tag">BeautifulSoup</span><span class="tech-tag">Selenium</span></div>
-          </div>
-        </div>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Python-разработка: боты, сайты и приложения под ваши задачи</h1>
+      <div class="rate"><strong>1 000 ₽</strong><span>за час работы. Стоимость считаем заранее.</span></div>
+      <p class="sub">Делаю сайты, веб-приложения, Telegram-ботов, парсеры и скрипты автоматизации. Оцениваю задачу в часах, называю цену до начала работы и работаю по договору.</p>
+      <a class="btn" href="#calc">Рассчитать стоимость</a>
+      <div class="facts">
+        <div><b>3 года</b>опыта в Python</div>
+        <div><b>15+</b>выполненных проектов</div>
+        <div><b>до 24 ч</b>ответ на заявку</div>
       </div>
-      <div class="service-item">
-        <div class="service-icon"><i class="fas fa-check-circle"></i></div>
-        <div><strong>Telegram-боты для бизнеса</strong> — автоматизация продаж, прием заказов, техническая поддержка 24/7</div>
-      </div>
-      <div class="service-item">
-        <div class="service-icon"><i class="fas fa-check-circle"></i></div>
-        <div><strong>Небольшие программы на Python</strong> — скрипты для автоматизации рутинных задач, обработка данных</div>
-      </div>
-    </section>
-
-    <!-- Статистика -->
-    <div class="stats-bar">
-      <div class="stat-item"><div class="stat-number">15+</div><div class="stat-label">проектов</div></div>
-      <div class="stat-item"><div class="stat-number">98%</div><div class="stat-label">довольных клиентов</div></div>
-      <div class="stat-item"><div class="stat-number">24ч</div><div class="stat-label">время ответа</div></div>
-      <div class="stat-item"><div class="stat-number">2 года</div><div class="stat-label">опыта в Python</div></div>
     </div>
 
-    <!-- Гарантии -->
-    <section id="guarantees">
-      <h2><div class="section-icon"><i class="fas fa-shield-alt"></i></div> Наши гарантии</h2>
-      <div class="guarantee-grid">
-        <div class="guarantee-card">
-          <div class="guarantee-icon"><i class="fas fa-clock"></i></div>
-          <div class="guarantee-title">Сроки</div>
-          <p>Фиксированные сроки разработки с возможностью досрочного завершения</p>
-        </div>
-        <div class="guarantee-card">
-          <div class="guarantee-icon"><i class="fas fa-lock"></i></div>
-          <div class="guarantee-title">Безопасность</div>
-          <p>Полная защита ваших данных и исходного кода по договору NDA</p>
-        </div>
-        <div class="guarantee-card">
-          <div class="guarantee-icon"><i class="fas fa-headset"></i></div>
-          <div class="guarantee-title">Поддержка</div>
-          <p>Техническая поддержка 3 дня после сдачи проекта</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Секция связи (упрощенная) -->
-    <section id="order">
-      <h2><div class="section-icon"><i class="fas fa-paper-plane"></i></div> Связаться со мной</h2>
-      <p style="font-size: 18px; text-align: center; margin-bottom: 30px;">
-        Обсудим ваш проект напрямую. Нажмите кнопку ниже, чтобы открыть диалог в Telegram.
-      </p>
-      
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin: 25px 0;">
-        <div style="background: var(--review-bg); padding: 25px; border-radius: 20px; border: 1px solid var(--border);">
-          <div style="font-size: 24px; font-weight: 700; margin-bottom: 15px; color: var(--text);">
-            <i class="fas fa-gift" style="margin-right: 10px; color: #fbbf24;"></i> Бонус за обращение
-          </div>
-          <ul style="padding-left: 20px; color: var(--text);">
-            <li style="margin-bottom: 10px;">Скидка 10% на первый заказ</li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Кнопка-ссылка -->
-      <a href="https://t.me/belcom_tech" target="_blank" class="tg-link-btn pulse">
-        <i class="fab fa-telegram-plane"></i> Написать мне в Telegram
-      </a>
-
-      <div style="background: rgba(114, 9, 183, 0.08); padding: 25px; border-radius: 18px; margin-top: 25px; border-left: 4px solid #7209b7;">
-        <p style="margin-bottom: 15px; font-weight: 500;">
-          <i class="fas fa-exclamation-triangle" style="color: #fbbf24; margin-right: 8px;"></i> <strong>Важная информация:</strong>
-        </p>
-        <ul style="padding-left: 20px; color: var(--text-secondary);">
-          <li>Предоплата 10% перед началом работ</li>
-          <li>Срок разработки от 1 дня в зависимости от сложности</li>
-          <li>Полный исходный код после полной оплаты</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section id="faq">
-      <h2><div class="section-icon"><i class="fas fa-question-circle"></i></div> Часто задаваемые вопросы</h2>
-      <div class="faq-item">
-        <div class="faq-question" onclick="toggleFAQ(this)">Сколько времени занимает разработка? <i class="fas fa-chevron-down"></i></div>
-        <div class="faq-answer"><p>Простой бот — 1-3 дней. Средний (с базой данных, интеграций и т.д.) — 3-5 дней. Сложный — от 5+ дней.</p></div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-question" onclick="toggleFAQ(this)">Что будет с исходным кодом? <i class="fas fa-chevron-down"></i></div>
-        <div class="faq-answer"><p>После полной оплаты вы получаете полные права на исходный код</p></div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-question" onclick="toggleFAQ(this)">Как происходит оплата? <i class="fas fa-chevron-down"></i></div>
-        <div class="faq-answer"><p>Предоплата 10% для старта, остальные 90% после тестирования и приемки.</p></div>
-      </div>
-    </section>
-  </div>
-
-  <div class="footer">
-    <div class="social-links">
-      <a href="https://t.me/belcom_tech" class="social-link" target="_blank"><i class="fab fa-telegram-plane"></i></a>
+    <div class="card" id="contact">
+      <h2 style="font-size:24px">Напишите мне прямо здесь</h2>
+      <p style="font-size:15px;margin-bottom:18px">Опишите задачу своими словами — я отвечу и предложу решение и сроки.</p>
+      <form id="form" novalidate>
+        <div class="field"><label class="l" for="name">Как к вам обращаться</label><input type="text" id="name" autocomplete="name" required></div>
+        <div class="field"><label class="l" for="contact-f">Телефон, e-mail или другой удобный контакт</label><input type="text" id="contact-f" autocomplete="email" required></div>
+        <div class="field"><label class="l" for="text">Что нужно сделать</label><textarea id="text" required placeholder="Например: сайт для кофейни с онлайн-заказом"></textarea></div>
+        <input class="hp" type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn" type="submit" id="send" style="width:100%">Отправить заявку</button>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      </form>
+      <p class="hint">Отправляя заявку, вы соглашаетесь на обработку контактов только для ответа вам. Скидка 10% на первый заказ.</p>
+      <div class="alt" id="alt"></div>
     </div>
-    <p>BelcomTech © 2026 | Разработка Telegram-ботов на Python 3.13+</p>
-    <p style="font-size: 13px; margin-top: 15px;">Россия, г. Нижний Новгород</p>
   </div>
+</header>
 
-  <script>
-    // === Тема ===
-    function toggleTheme() {
-      const body = document.body;
-      const isDark = body.classList.contains('dark-theme');
-      body.classList.toggle('dark-theme', !isDark);
-      localStorage.setItem('theme', !isDark ? 'dark' : 'light');
-      
-      const icon = document.getElementById('theme-icon');
-      if (!isDark) {
-        icon.innerHTML = '<path d="M21.752 11.998c.026-.163.053-.326.078-.493a2.25 2.25 0 00-1.434-2.412A10.236 10.236 0 0012 3.75c-2.786 0-5.393.87-7.477 2.342a2.25 2.25 0 00-1.434 2.413c.025.166.052.33.078.492.025.159.05.318.075.478.026.16.05.32.075.478.026.162.053.326.078.492a2.25 2.25 0 001.434 2.413A10.236 10.236 0 0012 20.25c2.786 0 5.393-.87 7.477-2.342a2.25 2.25 0 001.434-2.413 41.526 41.526 0 00-.075-.478c-.025-.158-.05-.318-.075-.478zM12 15.75a3.75 3.75 0 110-7.5 3.75 3.75 0 010 7.5z" />';
-      } else {
-        icon.innerHTML = '<path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 010 1.06.75.75 0 01-1.06-1.06zM11.25 12a.75.75 0 00-.75.75v2.25a.75.75 0 001.5 0V12.75a.75.75 0 00-.75-.75zM15.75 12a.75.75 0 01.75-.75h2.25a.75.75 0 010 1.5H16.5a.75.75 0 01-.75-.75zM18.894 17.782a.75.75 0 000-1.06.75.75 0 00-1.06 1.06zM12 15.75a.75.75 0 01-.75.75H9a.75.75 0 010-1.5h2.25A.75.75 0 0112 15.75zM5.106 17.782a.75.75 0 010-1.06.75.75 0 011.06 1.06zM5.106 6.166a.75.75 0 011.06-1.06.75.75 0 01-1.06 1.06z" />';
-      }
+<section id="services">
+  <div class="wrap">
+    <h2>Что я делаю</h2>
+    <p class="lead">Всё пишу на Python. Работает на вашем сервере или хостинге, исходный код передаю после оплаты.</p>
+    <div class="grid">
+      <div class="card svc"><span class="t">Новое</span><h3>Сайты</h3><p>Лендинги, сайты-визитки, интернет-магазины и сайты с личным кабинетом.</p>
+        <ul><li>Адаптивная вёрстка для телефона</li><li>Формы заявок и админ-панель</li><li>Подключение оплаты и CRM</li></ul><div class="from">от ~8 часов работы</div></div>
+      <div class="card svc"><span class="t">Новое</span><h3>Веб-приложения</h3><p>Сервисы и внутренние системы: учёт, заказы, записи, отчёты.</p>
+        <ul><li>Backend на Python (Flask, FastAPI, Django)</li><li>База данных и авторизация</li><li>API для мобильных приложений</li></ul><div class="from">от ~30 часов работы</div></div>
+      <div class="card svc"><h3>Telegram-боты</h3><p>Продажи, приём заказов, поддержка, рассылки, напоминания.</p>
+        <ul><li>aiogram, Redis, PostgreSQL</li><li>Оплата и интеграции с CRM</li><li>Подойдут клиентам за пределами РФ</li></ul><div class="from">от ~6 часов работы</div></div>
+      <div class="card svc"><h3>Парсеры и скрипты</h3><p>Сбор данных, отчёты, обработка файлов, автоматизация рутины.</p>
+        <ul><li>Выгрузка в Excel, Google Sheets, БД</li><li>Работа по расписанию</li><li>Мелкие задачи — за 1–2 часа</li></ul><div class="from">от ~2 часов работы</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="calc" style="background:var(--card);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Калькулятор стоимости</h2>
+    <p class="lead">Расчёт по ставке 1 000 ₽ в час. Это ориентир: точную цену назову после короткого обсуждения задачи.</p>
+    <div class="calc">
+      <div>
+        <div class="group"><span class="l">1. Что нужно сделать</span><div class="opts" id="o-type"></div></div>
+        <div class="group"><span class="l">2. Насколько сложная задача</span><div class="opts" id="o-lvl"></div></div>
+        <div class="group"><span class="l">3. Дополнительно</span><div class="opts" id="o-ext"></div></div>
+        <div class="group"><div class="opts"><input type="checkbox" id="disc" checked><label for="disc">Это мой первый заказ (скидка 10%)</label></div></div>
+      </div>
+      <div class="card sum">
+        <span style="font-size:14px;color:var(--muted)">Ориентировочная стоимость</span>
+        <div class="price" id="r-price">—</div>
+        <div id="r-range" style="font-size:14px;color:var(--muted)"></div>
+        <div style="margin-top:14px">
+          <div class="row"><span>Объём работы</span><b id="r-hours">—</b></div>
+          <div class="row"><span>Срок</span><b id="r-days">—</b></div>
+          <div class="row"><span>Предоплата 10%</span><b id="r-pre">—</b></div>
+          <div class="row disc" id="r-dr" hidden><span>Скидка 10%</span><b id="r-d">—</b></div>
+        </div>
+        <button class="btn" id="to-form" type="button">Отправить расчёт мне</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <h2>Как проходит работа</h2>
+    <p class="lead">Понятный порядок, чтобы вы всегда знали, что происходит и сколько это стоит.</p>
+    <div class="steps">
+      <div class="step"><h3>Заявка</h3><p>Вы описываете задачу, я задаю уточняющие вопросы.</p></div>
+      <div class="step"><h3>Оценка</h3><p>Называю объём в часах, итоговую цену и срок.</p></div>
+      <div class="step"><h3>Договор и предоплата</h3><p>Фиксируем условия, вы вносите 10%.</p></div>
+      <div class="step"><h3>Разработка</h3><p>Показываю промежуточный результат, вносим правки.</p></div>
+      <div class="step"><h3>Сдача</h3><p>Вы проверяете, оплачиваете остаток и получаете код.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Почему мне можно доверять</h2>
+    <div class="why" style="margin-top:20px">
+      <div class="card"><h3>Цена известна заранее</h3><p>Работаю по часам и называю итог до старта. Никаких доплат без вашего согласия.</p></div>
+      <div class="card"><h3>Договор и NDA</h3><p>Ваши данные и идеи защищены. Условия и сроки прописываю в договоре.</p></div>
+      <div class="card"><h3>Поддержка после сдачи</h3><p>3 дня бесплатно исправляю ошибки, найденные после запуска.</p></div>
+      <div class="card"><h3>Код принадлежит вам</h3><p>После полной оплаты вы получаете исходный код и все права на него.</p></div>
+    </div>
+    <div class="pay">
+      <div><b>10%</b><span>предоплата перед стартом</span></div>
+      <div><b>90%</b><span>после проверки результата</span></div>
+      <div><b>3 дня</b><span>бесплатная поддержка</span></div>
+      <div><b>1 000 ₽</b><span>стоимость часа</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap" style="max-width:800px">
+    <h2>Частые вопросы</h2>
+    <div style="margin-top:20px">
+      <details><summary>Сколько времени занимает разработка?</summary><p>Простой скрипт или бот — от 1 дня, лендинг — 2–4 дня, сайт или приложение с базой данных и личным кабинетом — от 1 до нескольких недель. Точный срок называю после оценки.</p></details>
+      <details><summary>Как формируется цена?</summary><p>Я оцениваю задачу в часах и умножаю на 1 000 ₽. Итоговую сумму вы узнаёте до начала работы и она фиксируется в договоре.</p></details>
+      <details><summary>Что, если Telegram у меня не работает?</summary><p>Тогда лучше сделать сайт или веб-приложение: они открываются в любом браузере. Могу также сделать бота для других мессенджеров или заменить бота формой на сайте.</p></details>
+      <details><summary>Как происходит оплата?</summary><p>Предоплата 10% для старта, остальные 90% — после тестирования и приёмки результата.</p></details>
+      <details><summary>Кому принадлежит исходный код?</summary><p>После полной оплаты вы получаете исходный код и все права на него.</p></details>
+      <details><summary>Что с хостингом и доменом?</summary><p>Помогу выбрать и настроить хостинг, домен и сертификат. Оплачиваете их вы, я только настраиваю.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>BelcomTech © 2026 · Россия, г. Нижний Новгород</span>
+    <a href="#contact">Оставить заявку</a>
+  </div>
+</footer>
+
+<script>
+/* ===== НАСТРОЙКИ: заполните свои контакты ===== */
+const CONFIG = {
+  RATE: 1000,                       // ₽ за час
+  FORM_ENDPOINT: '',                // адрес формы, например https://formspree.io/f/xxxx
+  EMAIL: 'belcom.work@gmail.com',   // ваш e-mail (запасной вариант отправки)
+  TELEGRAM: 'https://t.me/Belcom_Tech'
+};
+
+const TYPES = [
+  {id:'site',  n:'Сайт (лендинг, визитка)', h:8},
+  {id:'shop',  n:'Интернет-магазин',        h:30},
+  {id:'app',   n:'Веб-приложение',          h:40},
+  {id:'bot',   n:'Telegram-бот',            h:6},
+  {id:'parser',n:'Парсер',                  h:5},
+  {id:'script',n:'Скрипт автоматизации',    h:3}
+];
+const LEVELS = [
+  {id:1, n:'Простая', k:1},
+  {id:2, n:'Средняя', k:1.6},
+  {id:3, n:'Сложная', k:2.5}
+];
+const EXTRAS = [
+  {id:'db',    n:'База данных',            h:4},
+  {id:'admin', n:'Админ-панель',           h:8},
+  {id:'pay',   n:'Приём платежей',         h:6},
+  {id:'api',   n:'Интеграция с CRM/API',   h:5},
+  {id:'design',n:'Индивидуальный дизайн',  h:8},
+  {id:'deploy',n:'Запуск на сервере',      h:3}
+];
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/\u00A0/g,' ') + ' ₽';
+
+function build(box, items, name, type, checkedIdx, hint){
+  box.innerHTML = items.map((it,i)=>`<input type="${type}" name="${name}" id="${name}-${it.id}" value="${it.id}" ${checkedIdx.includes(i)?'checked':''}><label for="${name}-${it.id}">${it.n}${hint?`<small>${hint(it)}</small>`:''}</label>`).join('');
+}
+build($('o-type'),TYPES,'type','radio',[0]);
+build($('o-lvl'),LEVELS,'lvl','radio',[1]);
+build($('o-ext'),EXTRAS,'ext','checkbox',[],e=>`+${e.h} ч`);
+
+let last = {};
+function calc(){
+  const t = TYPES.find(x=>x.id===document.querySelector('input[name=type]:checked').value);
+  const l = LEVELS.find(x=>x.id==document.querySelector('input[name=lvl]:checked').value);
+  const ex = EXTRAS.filter(e=>$('ext-'+e.id).checked);
+  const hours = Math.ceil(t.h*l.k + ex.reduce((s,e)=>s+e.h,0));
+  const base = hours*CONFIG.RATE;
+  const d = $('disc').checked ? base*0.1 : 0;
+  const total = base - d;
+  const days = Math.max(1, Math.ceil(hours/5));
+  $('r-price').textContent = fmt(total);
+  $('r-range').textContent = `Вероятный диапазон: ${fmt(total*0.85)} – ${fmt(total*1.15)}`;
+  $('r-hours').textContent = `${hours} ч × ${fmt(CONFIG.RATE)}`;
+  $('r-days').textContent = days===1 ? '1 рабочий день' : `около ${days} раб. дн.`;
+  $('r-pre').textContent = fmt(total*0.1);
+  $('r-dr').hidden = !d; $('r-d').textContent = '− ' + fmt(d);
+  last = {t,l,ex,hours,total,days};
+}
+document.querySelectorAll('.calc input').forEach(i=>i.addEventListener('change',calc));
+calc();
+
+$('to-form').addEventListener('click',()=>{
+  const {t,l,ex,hours,total,days} = last;
+  $('text').value = `Расчёт из калькулятора:\n${t.n}, сложность: ${l.n.toLowerCase()}`
+    + (ex.length?`\nДополнительно: ${ex.map(e=>e.n).join(', ')}`:'')
+    + `\n≈ ${hours} ч, ${fmt(total)}, срок около ${days} раб. дн.\n\nМоя задача: `;
+  $('contact').scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>{ $('name').focus(); },500);
+});
+
+/* ===== Дополнительные контакты ===== */
+(function(){
+  const links = [
+    CONFIG.TELEGRAM && ['Telegram',CONFIG.TELEGRAM],
+    CONFIG.EMAIL && ['Написать на почту','mailto:'+CONFIG.EMAIL]
+  ].filter(Boolean);
+  $('alt').innerHTML = links.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
+})();
+
+/* ===== Отправка формы ===== */
+$('form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const msg = $('msg'); msg.className='msg';
+  const name=$('name').value.trim(), contact=$('contact-f').value.trim(), text=$('text').value.trim();
+  if($('hp').value) return;
+  if(!name || !contact || !text){ msg.textContent='Заполните все поля, чтобы я мог вам ответить.'; msg.classList.add('bad'); return; }
+  const btn=$('send'); btn.disabled=true; btn.textContent='Отправляем…';
+  try{
+    if(CONFIG.FORM_ENDPOINT){
+      const r = await fetch(CONFIG.FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name,contact,message:text})});
+      if(!r.ok) throw new Error('bad status');
+      msg.textContent='Заявка отправлена. Отвечу в течение 24 часов.'; msg.classList.add('ok');
+      $('form').reset();
+    } else if(CONFIG.EMAIL){
+      location.href = `mailto:${CONFIG.EMAIL}?subject=${encodeURIComponent('Заявка с сайта BelcomTech')}&body=${encodeURIComponent(`Имя: ${name}\nКонтакт: ${contact}\n\n${text}`)}`;
+      msg.textContent='Открыли почтовую программу — отправьте письмо, и я отвечу.'; msg.classList.add('ok');
+    } else {
+      throw new Error('not configured');
     }
-
-    // Загрузка сохраненной темы
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-      document.body.classList.add('dark-theme');
-      document.getElementById('theme-icon').innerHTML = '<path d="M21.752 11.998c.026-.163.053-.326.078-.493a2.25 2.25 0 00-1.434-2.412A10.236 10.236 0 0012 3.75c-2.786 0-5.393.87-7.477 2.342a2.25 2.25 0 00-1.434 2.413c.025.166.052.33.078.492.025.159.05.318.075.478.026.16.05.32.075.478.026.162.053.326.078.492a2.25 2.25 0 001.434 2.413A10.236 10.236 0 0012 20.25c2.786 0 5.393-.87 7.477-2.342a2.25 2.25 0 001.434-2.413 41.526 41.526 0 00-.075-.478c-.025-.158-.05-.318-.075-.478zM12 15.75a3.75 3.75 0 110-7.5 3.75 3.75 0 010 7.5z" />';
-    }
-
-    // === FAQ ===
-    function toggleFAQ(element) {
-      const faqItem = element.closest('.faq-item');
-      const icon = element.querySelector('i');
-      if (faqItem.classList.contains('active')) {
-        faqItem.classList.remove('active');
-        icon.style.transform = 'rotate(0deg)';
-      } else {
-        document.querySelectorAll('.faq-item').forEach(item => {
-          item.classList.remove('active');
-          item.querySelector('i').style.transform = 'rotate(0deg)';
-        });
-        faqItem.classList.add('active');
-        icon.style.transform = 'rotate(180deg)';
-      }
-    }
-
-    // === Анимация секций ===
-    document.addEventListener('DOMContentLoaded', () => {
-      const sections = document.querySelectorAll('section');
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) entry.target.classList.add('visible');
-        });
-      }, { threshold: 0.1 });
-      sections.forEach(section => {
-        section.classList.add('animated');
-        observer.observe(section);
-      });
-    });
-  </script>
+  }catch(err){
+    msg.textContent='Не удалось отправить заявку. Напишите мне через кнопки ниже.'; msg.classList.add('bad');
+  }
+  btn.disabled=false; btn.textContent='Отправить заявку';
+});
+</script>
 </body>
 </html>
