@@ -354,25 +354,31 @@ $('form').addEventListener('submit', async e=>{
   if($('hp').value) return;
   if(!name || !contact || !text){ msg.textContent='Заполните все поля, чтобы я мог вам ответить.'; msg.classList.add('bad'); return; }
   const btn=$('send'); btn.disabled=true; btn.textContent='Отправляем…';
-  try{
-    if(CONFIG.WEB3FORMS_KEY){
-      const r = await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:CONFIG.WEB3FORMS_KEY,subject:'Заявка с сайта BelcomTech',from_name:'Сайт BelcomTech',name,contact,message:`Имя: ${name}\nКонтакт: ${contact}\n\n${text}`})});
-      const j = await r.json();
-      if(!r.ok || !j.success) throw new Error('bad status');
-      msg.textContent='Заявка отправлена. Отвечу в течение 24 часов.'; msg.classList.add('ok');
-      $('form').reset();
-    } else if(CONFIG.FORM_ENDPOINT){
-      const r = await fetch(CONFIG.FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name,contact,message:text})});
-      if(!r.ok) throw new Error('bad status');
-      msg.textContent='Заявка отправлена. Отвечу в течение 24 часов.'; msg.classList.add('ok');
-      $('form').reset();
-    } else if(CONFIG.EMAIL){
-      location.href = `mailto:${CONFIG.EMAIL}?subject=${encodeURIComponent('Заявка с сайта BelcomTech')}&body=${encodeURIComponent(`Имя: ${name}\nКонтакт: ${contact}\n\n${text}`)}`;
-      msg.textContent='Открыли почтовую программу — отправьте письмо, и я отвечу.'; msg.classList.add('ok');
-    } else {
-      throw new Error('not configured');
-    }
-  }catch(err){
+  const full=`Имя: ${name}\nКонтакт: ${contact}\n\n${text}`;
+  const hdr={'Content-Type':'application/json','Accept':'application/json'};
+  const providers=[];
+  if(CONFIG.WEB3FORMS_KEY) providers.push(async()=>{
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:hdr,body:JSON.stringify({access_key:CONFIG.WEB3FORMS_KEY,subject:'Заявка с сайта BelcomTech',from_name:'Сайт BelcomTech',name,contact,message:full})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.success) throw new Error('Web3Forms: '+(j.message||r.status));
+  });
+  if(CONFIG.FORM_ENDPOINT) providers.push(async()=>{
+    const r=await fetch(CONFIG.FORM_ENDPOINT,{method:'POST',headers:hdr,body:JSON.stringify({name,contact,message:text,...(/@/.test(contact)?{email:contact}:{})})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error('Formspree: '+(j.error||r.status));
+  });
+  let sent=false;
+  for(const p of providers){
+    try{ await p(); sent=true; break; }
+    catch(err){ console.error('Ошибка отправки заявки:',err); }
+  }
+  if(sent){
+    msg.textContent='Заявка отправлена. Отвечу в течение 24 часов.'; msg.classList.add('ok');
+    $('form').reset();
+  } else if(CONFIG.EMAIL){
+    location.href=`mailto:${CONFIG.EMAIL}?subject=${encodeURIComponent('Заявка с сайта BelcomTech')}&body=${encodeURIComponent(full)}`;
+    msg.textContent='Сервис отправки сейчас недоступен. Открыли почту — отправьте письмо оттуда или напишите в Telegram.'; msg.classList.add('bad');
+  } else {
     msg.textContent='Не удалось отправить заявку. Напишите мне через кнопки ниже.'; msg.classList.add('bad');
   }
   btn.disabled=false; btn.textContent='Отправить заявку';
