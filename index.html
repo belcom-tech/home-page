@@ -270,7 +270,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 /* ===== НАСТРОЙКИ: заполните свои контакты ===== */
 const CONFIG = {
   RATE: 1000,                       // ₽ за час
-  FORM_ENDPOINT: '',                // адрес формы, например https://formspree.io/f/xxxx
+  WEB3FORMS_KEY: '45db6dc1-5fbd-47d4-aa01-5f9763e63a46',                // ключ с web3forms.com (приходит на почту, вставьте сюда)
+  FORM_ENDPOINT: 'belcom.work@gmail.com',                // или адрес Formspree, например https://formspree.io/f/xxxx
   EMAIL: 'belcom.work@gmail.com',   // ваш e-mail (запасной вариант отправки)
   TELEGRAM: 'https://t.me/Belcom_Tech'
 };
@@ -354,7 +355,13 @@ $('form').addEventListener('submit', async e=>{
   if(!name || !contact || !text){ msg.textContent='Заполните все поля, чтобы я мог вам ответить.'; msg.classList.add('bad'); return; }
   const btn=$('send'); btn.disabled=true; btn.textContent='Отправляем…';
   try{
-    if(CONFIG.FORM_ENDPOINT){
+    if(CONFIG.WEB3FORMS_KEY){
+      const r = await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:CONFIG.WEB3FORMS_KEY,subject:'Заявка с сайта BelcomTech',from_name:'Сайт BelcomTech',name,contact,message:`Имя: ${name}\nКонтакт: ${contact}\n\n${text}`})});
+      const j = await r.json();
+      if(!r.ok || !j.success) throw new Error('bad status');
+      msg.textContent='Заявка отправлена. Отвечу в течение 24 часов.'; msg.classList.add('ok');
+      $('form').reset();
+    } else if(CONFIG.FORM_ENDPOINT){
       const r = await fetch(CONFIG.FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({name,contact,message:text})});
       if(!r.ok) throw new Error('bad status');
       msg.textContent='Заявка отправлена. Отвечу в течение 24 часов.'; msg.classList.add('ok');
