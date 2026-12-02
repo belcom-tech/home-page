@@ -1,30 +1,14 @@
-const canvas=document.querySelector('#art'),ctx=canvas.getContext('2d');
-let angle=.55;
-function render(){
- const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2);
- canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);
- const points=[],tau=2*Math.PI;
- function center(t){const r=1.85+.7*Math.cos(3*t);return [r*Math.cos(2*t),r*Math.sin(2*t),.95*Math.sin(3*t)]}
- function unit(v){return v.map(n=>n/Math.hypot(...v))}
- function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
- const scale=Math.min(w/6.75,h/5.9);
- for(let i=0;i<248;i++){
-  const t=tau*i/248,c=center(t),next=center(t+.001),axis=unit(next.map((v,j)=>v-c[j])),u=unit(cross(axis,[0,0,1])),v=cross(axis,u);
-  for(let j=0;j<48;j++){const s=j*tau/48,n=u.map((a,k)=>a*Math.cos(s)+v[k]*Math.sin(s)),p=c.map((a,k)=>a+n[k]*.58);
-   function rotate([x,y,z]){const a=x*Math.cos(angle)-y*Math.sin(angle),b=x*Math.sin(angle)+y*Math.cos(angle);return [a,b*.83-z*.56,b*.56+z*.83]}
-   const [x,y,z]=rotate(p),normal=rotate(n),light=Math.max(0,Math.min(1,.32+normal[2]*.45-normal[1]*.46-normal[0]*.34));
-   points.push([x,y,z,light,normal[2]]);
-  }
- }
- points.sort((a,b)=>a[2]-b[2]);
- for(const [x,y,z,l,n] of points){const px=w/2+x*scale,py=h*.51+y*scale;
- ctx.fillStyle='#142a94';ctx.beginPath();ctx.arc(px,py,scale*.055,0,tau);ctx.fill();
- if(n>-.12){ctx.fillStyle='rgb('+Math.round(103+148*l)+','+Math.round(136+116*l)+',255)';const side=scale*(.018+.059*l);ctx.fillRect(px-side/2,py-side/2,side,side)}}
+function shortReference() {
+  const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let code;
+  do {
+    const bytes = crypto.getRandomValues(new Uint8Array(5));
+    code = Array.from(bytes, byte => alphabet[byte & 31]).join('');
+  } while (!/[A-Z]/.test(code) || !/[0-9]/.test(code));
+  return code;
 }
-new ResizeObserver(render).observe(canvas);
-document.querySelector('#turn').onclick=()=>{angle+=.52;render()};
 const dialog=document.querySelector('dialog'),kind=document.querySelector('#kind'),statusText=document.querySelector('#status');
-document.querySelectorAll('.brief,[data-kind]').forEach(button=>button.onclick=()=>{if(button.dataset.kind)kind.value=button.dataset.kind;statusText.textContent='';dialog.showModal()});
+document.querySelectorAll('.brief,[data-kind]').forEach(button=>button.onclick=()=>{if(button.dataset.kind)kind.value=button.dataset.kind;dialog.showModal()});
 document.querySelector('.close').onclick=()=>dialog.close();
 const form = document.querySelector('#form');
 const goal = document.querySelector('#goal');
@@ -34,15 +18,6 @@ function briefText() {
   if (!goal.reportValidity()) return '';
   return 'Здравствуйте, Belcom Tech!\n\nПродукт: ' + kind.value + '\n\nЗадача: ' + goal.value;
 }
-form.onsubmit = event => {
-  goal.value = goal.value.trim();
-  if (!form.reportValidity()) { event.preventDefault(); return; }
-  if (location.protocol === 'file:') {
-    event.preventDefault();
-    statusText.textContent = 'Для отправки откройте размещённую в интернете версию сайта. Здесь можно скачать бриф.';
-    return;
-  }
-};
 document.querySelector('#download').onclick = () => {
   const body = briefText();
   if (!body) return;
@@ -53,3 +28,118 @@ document.querySelector('#download').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+
+const submitButton = form.querySelector('[type=submit]');
+const reserveButton = document.querySelector('#retry-channel');
+const controls = [kind, goal, form.elements.email];
+let busy = false;
+let submission = null;
+
+async function postApplication(endpoint, fields, isFormspree = false) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 14000);
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify(fields),
+      signal: controller.signal
+    });
+    if (response.status >= 400 && response.status < 500) return 'rejected';
+    const result = await response.json();
+    if (isFormspree && response.ok && result && typeof result === 'object' && result.ok !== false && result.success !== false && !result.error && !result.errors?.length) return 'accepted';
+    if (response.ok && (result.success === true || result.success === 'true')) return 'accepted';
+    if (result.success === false || result.success === 'false' || (response.status >= 400 && response.status < 500)) return 'rejected';
+    return 'unknown';
+  } catch {
+    return 'unknown';
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function sendChannel(channel, data) {
+  const subject = 'Belcom Tech — заявка ' + data.id;
+  const fields = {email: data.email, 'Продукт': data.kind, 'Задача': data.goal, 'Номер заявки': data.id};
+  if (channel === 'web3') {
+    return postApplication('https://api.web3forms.com/submit', {
+      ...fields, access_key: form.dataset.web3formsKey, subject, replyto: data.email
+    });
+  }
+  return postApplication('https://formspree.io/f/xrpqvnzv', {...fields, _subject: subject}, true);
+}
+
+const receipt = document.querySelector('#receipt');
+document.querySelector('#receipt-close').onclick = () => receipt.close();
+const channels = ['web3', 'formspree'];
+let nextChannel = 0;
+async function deliver(start = 0) {
+  if (busy) return;
+  goal.value = goal.value.trim();
+  if (!form.reportValidity()) return;
+  if (location.protocol === 'file:' || !navigator.onLine) {
+    statusText.textContent = location.protocol === 'file:' ? 'Откройте сайт по HTTPS для отправки. Бриф можно скачать здесь.' : 'Нет подключения. Текст остался в форме. После восстановления связи повторите отправку.';
+    return;
+  }
+  const data = {email: form.elements.email.value.trim(), kind: kind.value, goal: goal.value};
+  const signature = JSON.stringify(data);
+  if (submission?.signature !== signature) submission = {signature, id: shortReference(), accepted: false};
+  if (submission.accepted) { statusText.textContent = 'Сервис уже принял эту заявку. Номер: ' + submission.id; submitButton.disabled = true; return; }
+  data.id = submission.id;
+  busy = true;
+  controls.forEach(control => control.disabled = true);
+  submitButton.disabled = true;
+  reserveButton.hidden = true;
+  form.setAttribute('aria-busy','true');
+  let index = start;
+  try {
+    let outcome = 'unknown';
+    for (; index < channels.length; index++) {
+      statusText.textContent = index === 0 ? 'Отправляем заявку…' : 'Отправляем через резервный канал…';
+      outcome = await sendChannel(channels[index], data);
+      if (outcome !== 'rejected') break;
+    }
+    submission.accepted = outcome === 'accepted';
+    if (submission.accepted) {
+      document.querySelector('#receipt-email').textContent = data.email;
+      document.querySelector('#receipt-id').textContent = data.id;
+      statusText.textContent = '';
+      dialog.close();
+      form.reset();
+      receipt.showModal();
+    } else if (outcome === 'unknown') {
+      nextChannel = index + 1;
+      reserveButton.hidden = nextChannel >= channels.length;
+      statusText.textContent = 'Нет подтверждения приёма. Повторная попытка может создать копию с тем же номером. Текст заявки сохранён в форме.';
+    } else {
+      statusText.textContent = 'Сервис отклонил заявку. Повторите позже или скачайте бриф и отправьте его на belcom.work@gmail.com.';
+    }
+  } finally {
+    controls.forEach(control => control.disabled = false);
+    submitButton.disabled = false;
+    form.removeAttribute('aria-busy');
+    busy = false;
+  }
+}
+
+form.onsubmit = event => { event.preventDefault(); deliver(); };
+reserveButton.onclick = () => deliver(nextChannel);
+function clearResult() {
+  if (busy) return;
+  statusText.textContent = '';
+  reserveButton.hidden = true;
+  submitButton.disabled = false;
+}
+form.addEventListener('input', clearResult);
+document.querySelectorAll('[data-kind]').forEach(button => button.addEventListener('click', clearResult));
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('revealed');
+      observer.unobserve(entry.target);
+    }
+  }, {threshold: .12});
+  document.querySelectorAll('.cards article, .steps > div, footer').forEach(el => observer.observe(el));
+}
