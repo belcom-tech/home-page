@@ -1,3 +1,4 @@
+document.getElementById('form').addEventListener('submit', e => e.preventDefault());
 function shortReference() {
   const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   let code;
